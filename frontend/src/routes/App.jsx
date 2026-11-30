@@ -1,3 +1,11 @@
+import { Navigate, Route, Routes } from 'react-router'
+import PlaceList from './PlaceList.jsx'
+
 export default function App() {
-  return <div className="container py-4"></div>
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/places" replace />} />
+      <Route path="/places" element={<PlaceList />} />
+    </Routes>
+  )
 }
