@@ -1,6 +1,23 @@
 {
   "model": "sonnet",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); sid=$(printf %s \"$input\" | jq -r '.session_id // \"x\"'); f=\"${TMPDIR:-/tmp}/trip-mate-pytest-$sid\"; cd \"$CLAUDE_PROJECT_DIR/backend\" || exit 0; out=$(uv run pytest -q 2>&1); rc=$?; if [ $rc -eq 0 ] || [ $rc -eq 5 ]; then rm -f \"$f\"; exit 0; fi; h=$(printf %s \"$out\" | tr -d '0-9' | shasum | cut -d' ' -f1); if [ \"$(cat \"$f\" 2>/dev/null)\" = \"$h\" ]; then rm -f \"$f\"; echo '{\"systemMessage\":\"같은 pytest 실패가 반복되어 멈춥니다.\"}'; exit 0; fi; printf %s \"$h\" > \"$f\"; printf %s \"$out\" | tail -n 60 | jq -Rs '{decision:\"block\",reason:(\"backend에서 uv run pytest -q가 실패했습니다. 실패 내용을 보고 고친 뒤 끝내세요.\\n\\n\"+.)}'",
+            "timeout": 180,
+            "statusMessage": "pytest 확인 중..."
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
+    "ask": [
+      "Edit(/backend/tests/*)"
+    ],
     "deny": [
       "Read(/backend/.env)",
       "Edit(/backend/.env)",
