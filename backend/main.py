@@ -11,6 +11,11 @@ app.add_middleware(
 )
 
 
+@app.get("/api/about")
+def about():
+    return {"name": "trip-mate", "description": "경주 여행 도우미"}
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
